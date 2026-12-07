@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrandLens · See who AI recommends instead of you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#162236;--navy-2:#1f2e47;--navy-rule:#31415d;--muted:#97a3b8;--gold:#e0a028;--paper:#fffdf9;--bg:#f5f2ec;--ink:#1a1d26;--green:#46b47d;--brick:#e06a60;
+  --serif:"Newsreader",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:#eef1f6;font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:1160px;margin:0 auto;padding:0 32px;position:relative}
+.glow{position:absolute;pointer-events:none;border-radius:50%}
+.g1{width:720px;height:720px;right:-240px;top:-260px;background:radial-gradient(circle,rgba(224,160,40,.22),rgba(224,160,40,0) 62%)}
+.g2{width:600px;height:600px;left:-260px;top:420px;background:radial-gradient(circle,rgba(70,110,190,.22),rgba(70,110,190,0) 62%)}
+header{display:flex;align-items:center;justify-content:space-between;height:72px;position:relative;z-index:2}
+.logo{font-weight:600;font-size:17px;display:flex;align-items:center;gap:9px;color:#fff}
+.logo i{width:11px;height:11px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(224,160,40,.2)}
+header nav{display:flex;gap:28px;font-size:14px}
+header nav a{color:var(--muted);text-decoration:none}
+header nav a:hover{color:#fff}
+.ghost{color:#fff!important;border:1px solid var(--navy-rule);padding:7px 14px;border-radius:999px}
+
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding:56px 0 70px;position:relative;z-index:2}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#f5c86b;background:rgba(224,160,40,.12);border:1px solid rgba(224,160,40,.35);padding:4px 12px;border-radius:999px}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+h1{font-family:var(--serif);font-weight:400;font-size:60px;line-height:1.02;letter-spacing:-.022em;margin:20px 0 18px}
+h1 em{color:var(--gold);font-style:italic}
+.lede{color:#c3cbd8;font-size:17px;max-width:540px;margin:0 0 30px}
+
+form{display:flex;background:#fff;border-radius:14px;padding:6px;max-width:560px;box-shadow:0 20px 50px rgba(0,0,0,.35),0 0 0 6px rgba(224,160,40,.12)}
+.field{flex:1;display:flex;align-items:center;gap:8px;padding:0 14px;color:#8a8f99;font-family:var(--mono);font-size:14px}
+.field input{all:unset;flex:1;color:var(--ink);font-family:var(--sans);font-size:16px;padding:14px 0}
+.field input::placeholder{color:#a9adb5}
+button.go{all:unset;cursor:pointer;background:var(--gold);color:var(--navy);font-weight:600;font-size:15px;padding:0 22px;border-radius:10px;display:flex;align-items:center;gap:8px;white-space:nowrap;transition:.15s}
+button.go:hover{background:#efb440;transform:translateY(-1px)}
+button.go svg{transition:.2s} button.go:hover svg{transform:translateX(3px)}
+.hint{font-size:13px;color:var(--muted);margin-top:14px;display:flex;gap:18px;flex-wrap:wrap}
+.hint span::before{content:"✓ ";color:var(--green)}
+.err{color:#ffa39b;font-size:13px;margin-top:10px;min-height:18px}
+.try{font-size:13px;color:var(--muted);margin-top:4px}
+.try button{all:unset;cursor:pointer;color:#fff;border-bottom:1px dashed var(--muted);margin-left:4px}
+
+/* preview card */
+.preview{background:var(--navy-2);border:1px solid var(--navy-rule);border-radius:18px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.4);transform:rotate(1.2deg)}
+.pv-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.pv-q{font-family:var(--serif);font-size:20px;color:#fff;margin-bottom:16px;line-height:1.3}
+.pv-q span{color:var(--muted);font-family:var(--sans);font-size:12px;display:block;margin-bottom:4px}
+.ans{display:grid;grid-template-columns:22px 1fr 60px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--navy-rule);font-size:14px}
+.ans b{font-family:var(--mono);font-weight:500;color:var(--muted);font-size:12px}
+.ans .bar{height:6px;border-radius:3px;background:var(--navy-rule);position:relative;overflow:hidden}
+.ans .bar i{position:absolute;inset:0;width:0;background:#7f8ba0;border-radius:3px;transition:width 1.2s ease}
+.ans.you{background:rgba(224,160,40,.08);margin:0 -10px;padding:9px 10px;border-radius:8px;border-top-color:transparent}
+.ans.you .bar i{background:var(--gold)}
+.ans.you span{color:var(--gold);font-weight:500}
+.ans.miss{opacity:.9}
+.ans.miss span{color:#ffb0a8}
+.pv-foot{margin-top:14px;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between}
+.pv-foot b{color:#ffb0a8;font-weight:500}
+
+/* platforms strip */
+.strip{position:relative;z-index:2;border-top:1px solid var(--navy-rule);border-bottom:1px solid var(--navy-rule);padding:18px 0;display:flex;gap:40px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.strip b{color:#fff;font-weight:500}
+
+/* features */
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:64px 0 30px;position:relative;z-index:2}
+.feat{background:var(--navy-2);border:1px solid var(--navy-rule);border-radius:14px;padding:22px}
+.feat .n{font-family:var(--mono);font-size:12px;color:var(--gold)}
+.feat h3{font-family:var(--serif);font-weight:400;font-size:23px;margin:8px 0 8px;color:#fff}
+.feat p{margin:0;color:#b8c1cf;font-size:14px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:10px 0 70px;position:relative;z-index:2}
+.stat div{border-left:2px solid var(--gold);padding-left:16px}
+.stat b{display:block;font-family:var(--serif);font-weight:400;font-size:42px;color:#fff;line-height:1.1}
+.stat span{color:var(--muted);font-size:13.5px}
+.stat small{display:block;color:#6f7b90;font-size:11.5px;margin-top:4px}
+footer{border-top:1px solid var(--navy-rule);padding:22px 0 30px;color:#6f7b90;font-size:12.5px;position:relative;z-index:2}
+
+/* loading overlay */
+.overlay{position:fixed;inset:0;background:rgba(14,22,36,.96);z-index:50;display:none;align-items:center;justify-content:center}
+.overlay.on{display:flex}
+.box{width:min(520px,90vw)}
+.box .dom{font-family:var(--mono);color:var(--gold);font-size:14px}
+.box h2{font-family:var(--serif);font-weight:400;font-size:34px;margin:6px 0 24px;color:#fff}
+.stepx{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--navy-rule);color:#6f7b90;font-size:14.5px;transition:color .3s}
+.stepx .ic{width:18px;height:18px;border-radius:50%;border:2px solid var(--navy-rule)}
+.stepx.run{color:#fff}
+.stepx.run .ic{border-color:var(--gold);border-top-color:transparent;animation:spin .8s linear infinite}
+.stepx.done{color:#c3cbd8}
+.stepx.done .ic{border-color:var(--green);background:var(--green);position:relative}
+.stepx.done .ic::after{content:"";position:absolute;left:5px;top:1px;width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.stepx em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--muted)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.prog{height:4px;background:var(--navy-rule);border-radius:2px;margin-top:20px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+
+@media (max-width:960px){.hero,.feats,.stat{grid-template-columns:1fr}h1{font-size:44px}header nav a:not(.ghost){display:none}.preview{transform:none}}
+</style>
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div>
+
+<div class="wrap">
+  <header>
+    <div class="logo"><i></i>BrandLens</div>
+    <nav><a href="#how">How it works</a><a href="#why">Why now</a><a href="report.html" class="ghost">See a sample report</a></nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <span class="pill"><i></i>ChatGPT, Gemini, Perplexity, Copilot, Claude, AI Mode</span>
+      <h1>Your buyers ask AI. <em>Does it name you,</em> or your competitor?</h1>
+      <p class="lede">Enter your website. In minutes, see how often AI assistants recommend you, which competitors they pick instead, and the exact moves to take your place.</p>
+
+      <form id="f" autocomplete="off" novalidate>
+        <label class="field">https://<input id="url" type="text" placeholder="yourcompany.com" aria-label="Your website"></label>
+        <button class="go" type="submit">Beat my competitors
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </form>
+      <div class="err" id="err"></div>
+      <div class="try">No site handy? Try <button type="button" id="demo">neverbounce.com</button></div>
+      <div class="hint"><span>Free first report</span><span>No sign-up</span><span>Ready in about 2 minutes</span></div>
+    </div>
+
+    <div class="preview" aria-hidden="true">
+      <div class="pv-top"><span>Live preview · sample</span><span>ChatGPT</span></div>
+      <div class="pv-q"><span>A buyer asks</span>“What's the best email verification tool for a small team?”</div>
+      <div class="ans"><b>x</b><span>ZeroBounce</span><div class="bar"><i data-w="50"></i></div></div>
+      <div class="ans"><b>x</b><span>Bouncer</span><div class="bar"><i data-w="50"></i></div></div>
+      <div class="ans"><b>x</b><span>Clearout</span><div class="bar"><i data-w="50"></i></div></div>
+      <div class="ans you"><b>x</b><span>NeverBounce</span><div class="bar"><i data-w="50"></i></div></div>
+      <div class="ans miss"><b>—</b><span>Your brand?</span><div class="bar"><i data-w="0"></i></div></div>
+      <div class="pv-foot"><span>Mentioned in AI answers</span><b>You: not yet measured</b></div>
+    </div>
+  </section>
+</div>
+
+<div class="strip"><span>We check <b>6 AI assistants</b></span><span><b>15 buyer questions</b> per audit</span><span><b>9+ shortlist articles</b> AI reads</span><span>Reviews, pricing and traffic <b>side by side</b></span></div>
+
+<div class="wrap">
+  <section class="feats" id="how">
+    <div class="feat"><div class="n">01 · ASK</div><h3>We ask AI what your buyers ask</h3><p>Real buyer questions, without your brand name, on every major assistant. Then we ask about you directly.</p></div>
+    <div class="feat"><div class="n">02 · COMPARE</div><h3>We line you up against rivals</h3><p>Mentions, rank in the answer, the articles AI cites, G2 reviews and price, all side by side with each competitor.</p></div>
+    <div class="feat"><div class="n">03 · ACT</div><h3>You get a 90-day plan</h3><p>The pages to fix, the sources to get onto and the facts AI gets wrong, each with a metric we re-measure.</p></div>
+  </section>
+
+  <section class="stat" id="why">
+    <div><b>66%</b><span>of agencies say clients now ask for AI search visibility</span><small>AgencyAnalytics, 2026 Marketing Agency Benchmarks</small></div>
+    <div><b>6</b><span>AI assistants your buyers already use</span><small>ChatGPT, Gemini, Perplexity, Copilot, Claude, Google AI Mode</small></div>
+    <div><b>1</b><span>report with everything a jury, board or client needs</span><small>Export to PDF in one click</small></div>
+  </section>
+
+  <footer>BrandLens · AI visibility and competitor intelligence · © 2026</footer>
+</div>
+
+<div class="overlay" id="ov">
+  <div class="box">
+    <div class="dom" id="ovDom"></div>
+    <h2>Building your report</h2>
+    <div id="steps"></div>
+    <div class="prog"><i id="bar"></i></div>
+  </div>
+</div>
+
+<script>
+/* animate preview bars */
+setTimeout(()=>document.querySelectorAll(".preview .bar i").forEach(i=>i.style.width=i.dataset.w+"%"),300);
+
+const f=document.getElementById("f"), url=document.getElementById("url"), err=document.getElementById("err");
+document.getElementById("demo").onclick=()=>{url.value="neverbounce.com";url.focus();};
+
+function clean(v){return v.trim().replace(/^https?:\/\//i,"").replace(/^www\./i,"").replace(/\/.*$/,"").toLowerCase();}
+const STEPS=[["Reading your website",""],["Finding your competitors","7 found"],["Asking 6 AI assistants 15 questions","90 answers"],["Checking buyer shortlists","9 articles"],["Comparing reviews, price and traffic",""],["Writing your 90-day plan",""]];
+
+f.addEventListener("submit",e=>{
+  e.preventDefault();
+  const d=clean(url.value);
+  if(!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)){err.textContent="Please enter a website, like yourcompany.com";url.focus();return;}
+  err.textContent="";
+  document.getElementById("ovDom").textContent=d;
+  const box=document.getElementById("steps");
+  box.innerHTML=STEPS.map(s=>`<div class="stepx"><span class="ic"></span><span>${s[0]}</span><em></em></div>`).join("");
+  document.getElementById("ov").classList.add("on");
+  const els=[...box.children]; let i=0;
+  (function next(){
+    if(i>0){els[i-1].className="stepx done";els[i-1].querySelector("em").textContent=STEPS[i-1][1];}
+    document.getElementById("bar").style.width=(i/STEPS.length*100)+"%";
+    if(i===STEPS.length){setTimeout(()=>location.href="report.html?site="+encodeURIComponent(d),450);return;}
+    els[i].className="stepx run"; i++; setTimeout(next,650+Math.random()*450);
+  })();
+});
+</script>
+</body>
+</html>

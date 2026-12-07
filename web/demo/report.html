@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeverBounce · AI Visibility Report · BrandLens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#f5f2ec; --paper:#fffdf9; --ink:#1a1d26; --muted:#6a6862; --faint:#a39e95; --rule:#e5e0d6;
+  --navy:#162236; --navy-2:#1f2e47; --navy-rule:#31415d; --navy-muted:#97a3b8;
+  --gold:#e0a028; --gold-ink:#94670b; --gold-soft:#fbf1da;
+  --brick:#c2453d; --brick-ink:#a3352e; --brick-soft:#f8e3e0;
+  --green:#2e8a5f; --green-soft:#e1f0e8; --amber-soft:#fdf0d8;
+  --serif:"Newsreader",Georgia,serif; --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:0 auto;padding:0 32px}
+h1,h2,h3{margin:0}
+.serif{font-family:var(--serif)}
+.mono{font-family:var(--mono)}
+
+/* ---------- nav ---------- */
+nav.top{position:sticky;top:0;z-index:20;background:rgba(22,34,54,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--navy-rule)}
+nav.top .wrap{display:flex;align-items:center;gap:26px;height:52px}
+.logo{color:#fff;font-weight:600;display:flex;align-items:center;gap:8px;margin-right:8px;white-space:nowrap}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--gold)}
+nav.top a{color:var(--navy-muted);text-decoration:none;font-size:13px;white-space:nowrap}
+nav.top a:hover{color:#fff}
+nav.top .sp{flex:1}
+.btn{all:unset;cursor:pointer;background:var(--gold);color:var(--navy);font-size:12.5px;font-weight:600;padding:6px 14px;border-radius:999px;white-space:nowrap}
+.btn:hover{background:#ebb444}
+
+/* ---------- hero ---------- */
+.hero{background:var(--navy);color:#f2efe9;padding:44px 0 40px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-160px;top:-200px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(224,160,40,.2),rgba(224,160,40,0) 62%)}
+.hero-grid{display:grid;grid-template-columns:1fr 300px;gap:48px;align-items:center;position:relative}
+.kicker{font-size:12.5px;color:var(--navy-muted);letter-spacing:.02em;display:flex;gap:14px;flex-wrap:wrap}
+.kicker b{color:#fff;font-weight:500}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:46px;line-height:1.06;letter-spacing:-.018em;margin:16px 0 16px;max-width:700px}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p.lede{color:#c9d0dc;max-width:620px;font-size:15px;margin:0}
+.ring{position:relative;width:230px;height:230px;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .n{font-family:var(--serif);font-size:72px;line-height:1;color:#fff}
+.ring .n small{font-size:22px;color:var(--navy-muted)}
+.ring .l{font-size:12px;color:var(--navy-muted);margin-top:6px;text-align:center}
+.ring-note{text-align:center;font-size:12.5px;color:var(--navy-muted);margin-top:10px}
+.ring-note b{color:var(--gold);font-weight:500}
+
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);margin-top:36px;border:1px solid var(--navy-rule);border-radius:12px;background:var(--navy-2);position:relative}
+.kpi{padding:16px 20px;border-right:1px solid var(--navy-rule)}
+.kpi:last-child{border-right:0}
+.kpi .l{font-size:12px;color:var(--navy-muted)}
+.kpi .v{font-family:var(--serif);font-size:34px;color:#fff;line-height:1.1;margin-top:6px}
+.kpi .v small{font-size:16px;color:var(--navy-muted)}
+.kpi .s{font-size:12px;color:var(--navy-muted);margin-top:4px}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:4px;margin-top:6px}
+.tag.bad{background:rgba(194,69,61,.24);color:#ffa39b}
+.tag.good{background:rgba(70,180,125,.18);color:#8fdcb3}
+.tag.mid{background:rgba(224,160,40,.2);color:#f5c86b}
+
+/* ---------- sections ---------- */
+main.wrap{padding:40px 32px 70px}
+.block{margin-bottom:44px;scroll-margin-top:70px}
+.bh{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:16px}
+.num-label{font-family:var(--mono);font-size:11.5px;color:var(--gold-ink);letter-spacing:.06em}
+.bh h2{font-family:var(--serif);font-weight:500;font-size:28px;letter-spacing:-.01em;margin-top:2px}
+.bh p{margin:4px 0 0;color:var(--muted);max-width:720px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:22px 24px}
+.est{font-family:var(--mono);font-size:10.5px;color:var(--muted);border:1px dashed var(--faint);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.real{font-family:var(--mono);font-size:10.5px;color:var(--green);border:1px solid #b9dcc8;border-radius:4px;padding:1px 6px;white-space:nowrap}
+
+/* exec summary */
+.exec{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:16px}
+.exec .card h3{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.exec .card h3 i{width:8px;height:8px;border-radius:50%}
+.exec ul{list-style:none;margin:0;padding:0}
+.exec li{padding:9px 0;border-top:1px solid var(--rule);font-size:13.5px}
+.exec li:first-child{border-top:0;padding-top:0}
+.exec li b{font-family:var(--mono);font-weight:500}
+.exec .action{background:var(--navy);color:#e9edf3;border-color:var(--navy)}
+.exec .action h3{color:var(--gold)}
+.exec .action .big{font-family:var(--serif);font-size:22px;line-height:1.25;color:#fff;margin:4px 0 12px}
+.exec .action p{color:var(--navy-muted);font-size:13px;margin:0 0 14px}
+.exec .action .kp{display:flex;gap:18px;border-top:1px solid var(--navy-rule);padding-top:12px}
+.exec .action .kp div{font-size:12px;color:var(--navy-muted)}
+.exec .action .kp b{display:block;font-family:var(--serif);font-size:22px;color:#fff;font-weight:400}
+
+/* ---------- battlecard ---------- */
+.battle{display:grid;grid-template-columns:360px 1fr;background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.blist{border-right:1px solid var(--rule)}
+.blist .hd{display:flex;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--muted)}
+.blist .hd b{color:var(--ink);font-size:15px;font-weight:600}
+.bi{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:14px 20px;border-bottom:1px solid var(--rule);position:relative}
+.bi:hover{background:#faf7f1}
+.bi.on{background:var(--bg)}
+.bi.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold)}
+.bi .r1{display:flex;align-items:center;gap:10px}
+.av{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;color:#fff;flex:none}
+.bi .nm{font-size:15px;font-weight:500}
+.badge{font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px}
+.b-ai{background:#ece8fb;color:#5a3fb8}
+.b-rel{background:var(--green-soft);color:var(--green)}
+.b-wide{background:#e6eef8;color:#2f5d93}
+.b-dam{background:#f0ece4;color:#6d5a3a}
+.b-you{border:1px solid var(--gold);color:var(--gold-ink)}
+.bi .vv{margin-left:auto;font-family:var(--mono);font-size:13px}
+.bi .sub{font-size:12.5px;color:var(--muted);margin:4px 0 0 36px}
+.bi.you .nm{color:var(--gold-ink)}
+.bdet{padding:22px 28px}
+.bdet .top{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.bdet .top .av{width:44px;height:44px;border-radius:10px;font-size:18px}
+.bdet .top h3{font-size:19px}
+.bdet .top .dom{font-size:13px;color:var(--muted)}
+.bdet .top .vs{margin-left:auto;font-size:12.5px;color:var(--muted);text-align:right}
+.bdet .top .vs b{display:block;font-family:var(--serif);font-size:26px;color:var(--ink);font-weight:400}
+.headline{font-size:17px;font-weight:600;margin:18px 0 8px}
+.story{color:#3d3f45;font-size:14px;max-width:760px;margin:0}
+.cmp-h{display:flex;justify-content:space-between;align-items:center;margin:22px 0 6px}
+.cmp-h h4{margin:0;font-size:15px;font-weight:600}
+.leg{display:flex;gap:16px;font-size:12px;color:var(--muted)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:10px;height:10px;border-radius:3px}
+.crow{padding:9px 0}
+.crow .t{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px}
+.crow .t span:last-child{font-family:var(--mono);font-size:12.5px}
+.crow .t span:last-child em{font-style:normal;color:var(--faint)}
+.split{display:flex;height:9px;border-radius:5px;overflow:hidden;gap:3px}
+.split .a{background:var(--gold)} .split .b{background:var(--navy)}
+.gaps{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.gapbox{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.gapbox h5{margin:0 0 10px;font-size:12px;font-weight:500;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--paper);border:1px solid var(--rule)}
+.chip.lose{border-color:#ecc2bd;color:var(--brick-ink);background:var(--brick-soft)}
+.chip.win{border-color:#efd59a;color:var(--gold-ink);background:var(--gold-soft)}
+.chip.none{color:var(--faint)}
+.pp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.pp div{text-align:center;font-size:11px;color:var(--muted)}
+.pp .bars{height:54px;display:flex;align-items:flex-end;justify-content:center;gap:3px;margin-bottom:4px}
+.pp .bars i{width:10px;border-radius:2px 2px 0 0;display:block}
+
+/* ---------- heatmap ---------- */
+.heat{width:100%;border-collapse:separate;border-spacing:4px}
+.heat th{font-size:12px;font-weight:500;color:var(--muted);padding:4px 2px;text-align:center}
+.heat th:first-child{text-align:left}
+.heat th.you{color:var(--gold-ink);font-weight:600}
+.heat td{height:38px;border-radius:6px;text-align:center;font-family:var(--mono);font-size:12px}
+.heat td.q{text-align:left;font-family:var(--sans);font-size:13px;padding-right:10px;white-space:nowrap}
+.heat td.q span{font-family:var(--mono);color:var(--faint);font-size:11px;margin-right:8px}
+.heat-legend{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin-top:12px}
+.heat-legend .sc{display:flex;gap:2px}
+.heat-legend .sc i{width:22px;height:10px;border-radius:2px}
+
+/* ---------- platforms ---------- */
+.plats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.plat{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:16px}
+.plat .pn{font-weight:600;font-size:14px}
+.plat .pr{font-family:var(--serif);font-size:32px;line-height:1.1;margin-top:8px}
+.plat .pr small{font-size:15px;color:var(--faint)}
+.plat .pl{font-size:11.5px;color:var(--muted)}
+.plat .mini{height:6px;background:var(--bg);border-radius:3px;margin:8px 0 10px;overflow:hidden}
+.plat .mini i{display:block;height:100%;background:var(--gold)}
+.plat .who{font-size:12px;color:var(--muted);border-top:1px solid var(--rule);padding-top:8px}
+.plat .who b{color:var(--ink);font-weight:500}
+.plat.zero .pr{color:var(--brick)}
+
+/* ---------- perception ---------- */
+.perc{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}
+.quote{border-left:3px solid var(--gold);padding:4px 0 4px 14px;margin:0 0 16px}
+.quote q{font-family:var(--serif);font-size:19px;line-height:1.3}
+.quote div{font-size:12px;color:var(--muted);margin-top:4px}
+.frame{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--rule);font-size:13.5px}
+.frame b{font-weight:500}
+.sent{margin-top:14px;padding-top:16px;border-top:1px solid var(--rule)}
+.sent .t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.sent .t b{font-family:var(--mono);font-weight:500;font-size:12.5px}
+.sbar{height:8px;border-radius:4px;background:var(--bg);overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--green);border-radius:4px}
+.acc{width:100%;border-collapse:collapse}
+.acc th{font-size:12px;font-weight:400;color:var(--muted);text-align:left;padding:0 0 8px;border-bottom:1px solid var(--rule)}
+.acc td{padding:11px 10px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top;font-size:13.5px}
+.acc tr:last-child td{border-bottom:0}
+.acc td small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.sev{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.sev.h{background:var(--brick-soft);color:var(--brick-ink)}
+.sev.m{background:var(--amber-soft);color:#8a5d08}
+.sev.l{background:var(--bg);color:var(--muted)}
+.ref{font-family:var(--mono);font-size:11.5px;color:var(--faint);white-space:nowrap}
+
+/* ---------- sources ---------- */
+.src{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.srow{display:grid;grid-template-columns:1fr auto;gap:10px;padding:10px 0;border-top:1px solid var(--rule);font-size:13.5px}
+.srow:first-of-type{border-top:0}
+.srow small{display:block;color:var(--muted);font-size:12px}
+.srow .r{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
+.srow .r b{display:block;color:var(--ink);font-weight:500;font-size:13px}
+
+/* ---------- calculator ---------- */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.calc .in{padding:22px 24px}
+.slider{padding:10px 0;border-top:1px solid var(--rule)}
+.slider:first-of-type{border-top:0}
+.slider .t{display:flex;justify-content:space-between;font-size:13.5px}
+.slider .t b{font-family:var(--mono);font-weight:500}
+.slider small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p,30%),#e7e2d8 var(--p,30%));outline:none;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--gold);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--gold);cursor:pointer}
+.calc .out{background:var(--navy);color:#e9edf3;padding:26px 28px;display:flex;flex-direction:column}
+.calc .out .lab{font-size:12.5px;color:var(--navy-muted)}
+.calc .out .gap{font-family:var(--serif);font-size:58px;line-height:1;color:var(--gold);margin:8px 0 4px}
+.calc .out .gap-s{font-size:13px;color:var(--navy-muted)}
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.cmp2 div{background:var(--navy-2);border:1px solid var(--navy-rule);border-radius:10px;padding:12px 14px}
+.cmp2 span{font-size:12px;color:var(--navy-muted)}
+.cmp2 b{display:block;font-family:var(--serif);font-weight:400;font-size:26px;color:#fff}
+.funnel{margin-top:18px;font-size:12.5px;color:var(--navy-muted);border-top:1px solid var(--navy-rule);padding-top:12px;font-family:var(--mono);line-height:1.8}
+.calc .out .note{margin-top:auto;padding-top:14px;font-size:11.5px;color:var(--navy-muted)}
+
+/* ---------- roadmap ---------- */
+.road{position:relative}
+.step{display:grid;grid-template-columns:110px 26px 1fr 220px;gap:16px;padding:16px 0;border-top:1px solid var(--rule);align-items:start}
+.step:first-child{border-top:0}
+.step .wk{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:3px}
+.step .dot{width:14px;height:14px;border-radius:50%;border:3px solid var(--gold);background:var(--paper);margin-top:4px}
+.step.first .dot{background:var(--gold)}
+.step h4{margin:0 0 3px;font-size:15px;font-weight:600}
+.step p{margin:0;color:var(--muted);font-size:13.5px}
+.step .meta{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.step .meta span{font-size:11.5px;padding:2px 8px;border-radius:4px;background:var(--bg);color:var(--muted)}
+.step .meta span.hi{background:var(--gold-soft);color:var(--gold-ink)}
+.kpi-t{font-size:12.5px;background:var(--bg);border-radius:8px;padding:10px 12px}
+.kpi-t span{color:var(--muted);display:block;font-size:11.5px}
+.kpi-t b{font-family:var(--mono);font-weight:500}
+.kpi-t b em{font-style:normal;color:var(--green)}
+
+/* ---------- methodology ---------- */
+.meth{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.meth .card h4{margin:0 0 6px;font-size:13px}
+.meth .card p{margin:0;color:var(--muted);font-size:13px}
+.formula{font-family:var(--mono);font-size:12px;background:var(--bg);border-radius:6px;padding:8px 10px;margin-top:8px;color:var(--ink)}
+
+footer{border-top:1px solid var(--rule);padding:22px 0 40px;font-size:12px;color:var(--faint);display:flex;justify-content:space-between;gap:20px}
+
+@media (max-width:1000px){
+  .hero-grid,.battle,.perc,.src,.calc,.exec{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .plats{grid-template-columns:repeat(3,1fr)}
+  .meth{grid-template-columns:1fr 1fr}
+  .step{grid-template-columns:80px 20px 1fr}
+  .step .kpi-t{grid-column:3}
+  nav.top a{display:none}
+}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  nav.top,.btn{display:none}
+  .block{break-inside:avoid}
+  body{background:#fff}
+}
+
+/* ---- additions for this report ---- */
+.sample{font-family:var(--mono);font-size:10.5px;color:#8a5d08;background:var(--amber-soft);border:1px dashed #e3b45a;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.demo-bar{background:var(--gold);color:var(--navy);font-size:13px;text-align:center;padding:7px 16px;font-weight:500;display:none}
+.demo-bar a{color:var(--navy)}
+.legend-bar{display:flex;gap:16px;align-items:center;font-size:12px;color:var(--navy-muted);margin-top:14px;flex-wrap:wrap}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:12px;font-weight:400;color:var(--muted);text-align:right;padding:0 10px 10px 0;border-bottom:1px solid var(--rule);white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td{padding:11px 10px 11px 0;border-bottom:1px solid var(--rule);text-align:right;font-family:var(--mono);font-size:13px}
+.tbl td:first-child{font-family:var(--sans);font-size:14px;font-weight:500}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.you td{background:var(--gold-soft)}
+.tbl tr.you td:first-child{box-shadow:-12px 0 0 var(--gold-soft);color:var(--gold-ink)}
+.tbl tr.you td:last-child{box-shadow:12px 0 0 var(--gold-soft)}
+.tbl .best{color:var(--green);font-weight:500}
+.tbl .worst{color:var(--brick-ink)}
+.stars{color:var(--gold);letter-spacing:1px}
+.sl td.cellr{font-family:var(--mono);font-size:12px;height:36px;border-radius:6px;text-align:center}
+.sl td.q a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--faint)}
+.sl td.q small{display:block;color:var(--faint);font-size:11px}
+.subs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.mstat{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.mstat .l{font-size:12.5px;color:var(--muted)}
+.mstat .row{display:grid;grid-template-columns:92px 1fr 36px;gap:8px;align-items:center;font-size:12.5px;margin-top:8px}
+.mstat .row i{display:block;height:7px;border-radius:4px;background:var(--navy)}
+.mstat .row.you i{background:var(--gold)}
+.mstat .row span:last-child{font-family:var(--mono);text-align:right}
+.hs{display:flex;height:18px;border-radius:5px;overflow:hidden;margin:10px 0 6px}
+.hs span{display:block;height:100%}
+.prompts-list{counter-reset:p;list-style:none;margin:0;padding:0;columns:2;column-gap:32px}
+.prompts-list li{counter-increment:p;padding:7px 0;border-top:1px solid var(--rule);font-size:13.5px;break-inside:avoid}
+.prompts-list li::before{content:"Q" counter(p);font-family:var(--mono);font-size:11px;color:var(--faint);margin-right:10px}
+.sources{columns:2;column-gap:32px;font-size:12.5px}
+.sources a{display:block;color:var(--ink);padding:5px 0;border-top:1px solid var(--rule);text-decoration:none;break-inside:avoid}
+.sources a span{color:var(--muted)}
+@media (max-width:1000px){.subs{grid-template-columns:1fr}.prompts-list,.sources{columns:1}}
+</style>
+</head>
+<body>
+
+<div class="demo-bar" id="demoBar"></div>
+
+<nav class="top"><div class="wrap">
+  <a class="logo" href="index.html" style="text-decoration:none"><i></i>BrandLens</a>
+  <a href="#summary">Summary</a><a href="#competitors">Competitors</a><a href="#prompts">AI answers</a>
+  <a href="#shortlists">Shortlists</a><a href="#reputation">Reviews &amp; price</a><a href="#perception">Accuracy</a><a href="#value">Value</a><a href="#roadmap">Roadmap</a>
+  <span class="sp"></span>
+  <button class="btn" onclick="window.print()">Export PDF</button>
+</div></nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero"><div class="wrap">
+  <div class="hero-grid">
+    <div>
+      <div class="kicker"><span>AI Visibility Report</span><span>·</span><b id="siteName">NeverBounce</b><span id="siteUrl">neverbounce.com</span><span>·</span><span>December 2026</span></div>
+      <h1>NeverBounce makes almost every shortlist, but <em>ranks mid-pack.</em></h1>
+      <p class="lede">It appears in 8 of 9 independent “best email verifier” articles and costs less than half of ZeroBounce at 10,000 checks. Yet it ranks in the middle of those lists and trails on reviews, 4.1 to 4.7. Its AI mention rate is x%.</p>
+    </div>
+    <div>
+      <div class="ring">
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#31415d" stroke-width="10"/>
+          </svg>
+        <div class="c"><div class="n" id="ringNum">0<small>/100</small></div><div class="l">AI Visibility Score</div></div>
+      </div>
+      <div class="ring-note">Rank <b id="ringRank"></b> · ZeroBounce scores <b id="ringLeader"></b></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">AI mention rate</div><div class="v">x<small>%</small></div><div class="s">x of 60 answers</div><span class="tag mid">ZeroBounce x%</span></div>
+    <div class="kpi"><div class="l">AI share of voice</div><div class="v">x<small>%</small></div><div class="s">of x brand mentions</div><span class="tag mid">#x of 7</span></div>
+    <div class="kpi"><div class="l">Buyer shortlists</div><div class="v">8<small>/9</small></div><div class="s">independent articles</div><span class="tag good">tied #1</span></div>
+    <div class="kpi"><div class="l">G2 rating</div><div class="v">4.1</div><div class="s">145 reviews</div><span class="tag bad">ZeroBounce 4.7 · 1,367</span></div>
+    <div class="kpi"><div class="l">Price for 10,000 checks</div><div class="v">$50</div><div class="s">pay-as-you-go</div><span class="tag good">ZeroBounce $129</span></div>
+  </div>
+  <div class="legend-bar"><span class="real">real data</span> sourced from the web, G2 and Semrush <span class="sample">sample</span> AI-answer figures to replace with your own audit run</div>
+</div></header>
+
+<main class="wrap">
+
+<!-- ================= 1. SUMMARY ================= -->
+<section class="block" id="summary">
+  <div class="bh"><div><div class="num-label">01 · EXECUTIVE SUMMARY</div><h2>Strong price and reach. Weak reviews and rank.</h2></div></div>
+  <div class="exec">
+    <div class="card">
+      <h3><i style="background:var(--green)"></i>What's working</h3>
+      <ul>
+        <li>Listed in <b>8 of 9</b> independent “best email verifier” articles, tied with ZeroBounce for most. <span class="real">real</span></li>
+        <li><b>$50</b> for 10,000 checks vs ZeroBounce <b>$129</b>, Kickbox <b>$70</b>, Bouncer <b>$60</b>. <span class="real">real</span></li>
+        <li>AI recommends it on <b>x/6</b> platforms for “verify inside HubSpot or Salesforce”. <span class="sample">sample</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><i style="background:var(--brick)"></i>What's holding it back</h3>
+      <ul>
+        <li>G2 rating <b>4.1</b> from <b>145</b> reviews vs ZeroBounce <b>4.7</b> from <b>1,367</b>. Product Direction <b>7.9</b> vs <b>9.2</b>. <span class="real">real</span></li>
+        <li>Missing from G2's own “10 best” list, and ranks <b>5.8</b> on average elsewhere vs ZeroBounce <b>2.4</b>. <span class="real">real</span></li>
+        <li>Organic traffic <b>13.3K</b> vs Hunter <b>98.3K</b> and Clearout <b>75.6K</b> (Semrush). <span class="real">real</span></li>
+      </ul>
+    </div>
+    <div class="card action">
+      <h3>Priority action</h3>
+      <div class="big">Close the review gap: merge duplicate listings and run a G2 review campaign.</div>
+      <p>Shortlist writers and AI assistants lean on G2 scores. NeverBounce's reviews are split across two G2 and two Capterra pages.</p>
+      <div class="kp"><div>Effort<b>6 weeks</b></div><div>G2 reviews<b>145 → 400</b></div><div>Rating<b>4.1 → 4.5</b></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2. COMPETITORS ================= -->
+<section class="block" id="competitors">
+  <div class="bh"><div><div class="num-label">02 · COMPETITIVE ANALYSIS</div><h2>Who wins instead, and why</h2>
+    <p>Click a competitor. Each comparison mixes AI answers with real reviews, price, shortlists and traffic.</p></div><span class="sample">AI rows sample · others real</span></div>
+  <div class="battle">
+    <div class="blist">
+      <div class="hd"><b>Competitors</b><span>Sorted by shortlist rank</span></div>
+      <div id="blist"></div>
+    </div>
+    <div class="bdet" id="bdet"></div>
+  </div>
+</section>
+
+<!-- ================= 3. AI PROMPT MAP ================= -->
+<section class="block" id="prompts">
+  <div class="bh"><div><div class="num-label">03 · AI ANSWERS</div><h2>Who AI recommends for each buyer question</h2>
+    <p>On how many of 6 AI platforms each brand was recommended, per question. Every x is filled in after the AI audit.</p></div><span class="sample">sample data</span></div>
+  <div class="card">
+    <table class="heat" id="heat"></table>
+    <div class="heat-legend"><span>0</span><span class="sc" id="scale"></span><span>6 of 6 platforms</span><span style="margin-left:18px"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--gold);vertical-align:-1px"></i> NeverBounce</span></div>
+  </div>
+  <div class="plats" id="plats" style="margin-top:16px"></div>
+</section>
+
+<!-- ================= 4. SHORTLISTS ================= -->
+<section class="block" id="shortlists">
+  <div class="bh"><div><div class="num-label">04 · BUYER SHORTLISTS</div><h2>Where NeverBounce ranks in the articles AI reads</h2>
+    <p>AI assistants build answers from “best tools” articles like these. The number is the brand's position in each list; blank means not listed.</p></div><span class="real">real data · checked Dec 2026</span></div>
+  <div class="card">
+    <table class="heat sl" id="sl"></table>
+    <div class="subs" id="slStats"></div>
+    <p style="font-size:12.5px;color:var(--muted);margin:14px 0 0">Also checked: ZoomInfo's own blog (NeverBounce's parent company) ranks NeverBounce #3. Left out of the totals because it is owned media.</p>
+  </div>
+</section>
+
+<!-- ================= 5. REPUTATION & PRICE ================= -->
+<section class="block" id="reputation">
+  <div class="bh"><div><div class="num-label">05 · REVIEWS, PRICE &amp; TRAFFIC</div><h2>The cheapest major option, with the weakest reviews</h2>
+    <p>The numbers buyers and AI assistants compare first.</p></div><span class="real">real data</span></div>
+  <div class="card">
+    <table class="tbl" id="rep"></table>
+    <div class="subs">
+      <div class="mstat"><div class="l">G2 Product Direction (% positive)</div>
+        <div class="row"><span>ZeroBounce</span><i style="width:92%"></i><span>9.2</span></div>
+        <div class="row"><span>Kickbox</span><i style="width:90%"></i><span>9.0</span></div>
+        <div class="row you"><span>NeverBounce</span><i style="width:79%"></i><span>7.9</span></div></div>
+      <div class="mstat"><div class="l">G2 Meets Requirements</div>
+        <div class="row"><span>Kickbox</span><i style="width:91%"></i><span>9.1</span></div>
+        <div class="row you"><span>NeverBounce</span><i style="width:84%"></i><span>8.4</span></div>
+        <div class="row"><span style="color:var(--muted)">G2 cons</span><span style="font-size:12px;color:var(--muted)">“Expensive”, support after the ZoomInfo acquisition</span><span></span></div></div>
+      <div class="mstat"><div class="l">HubSpot Marketplace · 86 reviews</div>
+        <div class="hs"><span style="width:43%;background:var(--green)"></span><span style="width:17%;background:#7cbf9b"></span><span style="width:7%;background:#d8d2c6"></span><span style="width:16%;background:#e39088"></span><span style="width:17%;background:var(--brick)"></span></div>
+        <div style="font-size:12.5px;color:var(--muted)"><b style="color:var(--ink)">60%</b> give 4–5 stars, but <b style="color:var(--brick-ink)">33%</b> give 1–2, inside the CRM where NeverBounce is strongest.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6. PERCEPTION ================= -->
+<section class="block" id="perception">
+  <div class="bh"><div><div class="num-label">06 · PERCEPTION &amp; ACCURACY</div><h2>What AI says, and the conflicting facts it reads</h2>
+    <p>AI repeats what it finds. Today the web tells several different stories about NeverBounce's reviews, credits, accuracy and price.</p></div></div>
+  <div class="perc">
+    <div class="card">
+      <div class="bh" style="margin-bottom:10px"><h3 style="font-size:15px">How AI frames NeverBounce</h3><span class="sample">sample</span></div>
+      <div class="quote"><q>The automation pick for teams that live in their CRM.</q><div>Typical framing across platforms</div></div>
+      <div class="frame"><b>ChatGPT</b><span>Lists it after ZeroBounce and Bouncer; points to the HubSpot and Salesforce integrations.</span></div>
+      <div class="frame"><b>Perplexity</b><span>Recommends it for real-time API checks; cites its pricing page and G2.</span></div>
+      <div class="frame"><b>Gemini</b><span>Calls it “ZoomInfo's verifier”; strong on integrations, mentions mixed support reviews.</span></div>
+      <div class="frame"><b>Claude</b><span>Rarely names it unprompted; prefers ZeroBounce for accuracy.</span></div>
+      <div class="sent"><div class="t"><span>Head-to-head vs ZeroBounce: AI picks NeverBounce</span><b>x of 6</b></div><div class="sbar"><i style="width:0"></i></div>
+        <div class="t" style="margin-top:12px"><span>Brand recognized when named</span><b>x of 30</b></div><div class="sbar"><i style="width:0"></i></div></div>
+    </div>
+    <div class="card">
+      <div class="bh" style="margin-bottom:6px"><h3 style="font-size:15px">Conflicting facts on the web</h3><span class="real">real data</span></div>
+      <table class="acc">
+        <thead><tr><th>What we found</th><th>Where</th><th>Risk</th></tr></thead>
+        <tbody>
+          <tr><td>Reviews split across duplicate listings<small>Two G2 product pages and two Capterra pages for NeverBounce dilute the review count.</small></td><td class="ref">G2 · Capterra</td><td><span class="sev h">high</span></td></tr>
+          <tr><td>“7,000+ G2 reviews, 4.5 stars” claim<small>A G2 reviewer flagged the claim; G2 showed about 138 reviews at 4.2 at that time.</small></td><td class="ref">G2 review</td><td><span class="sev h">high</span></td></tr>
+          <tr><td>Credit expiry described two ways<small>Pricing references say credits expire after 12 months; one review site says “no-expiry credits”.</small></td><td class="ref">3rd-party reviews</td><td><span class="sev m">medium</span></td></tr>
+          <tr><td>Accuracy claims don't match<small>99.9% (ZoomInfo blog), 97–99% (SyncGTM), and an “up to 99% delivery” guarantee.</small></td><td class="ref">blogs · reviews</td><td><span class="sev m">medium</span></td></tr>
+          <tr><td>Price quoted four ways<small>$0.008 per email, $8 per 1,000, $50 per 10,000, or $49/month Growth plan.</small></td><td class="ref">pricing pages</td><td><span class="sev l">low</span></td></tr>
+          <tr><td>Two brand names<small>“NeverBounce” and “NeverBounce – Powered by ZoomInfo” appear as separate entities.</small></td><td class="ref">G2 · TrustRadius</td><td><span class="sev l">low</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7. VALUE ================= -->
+<section class="block" id="value">
+  <div class="bh"><div><div class="num-label">07 · BUSINESS VALUE</div><h2>What a higher AI mention rate could be worth</h2>
+    <p>A transparent model. Revenue per customer starts at Vendr's real median NeverBounce contract ($2,721/year). Move the sliders to match your numbers.</p></div><span class="est">model · editable</span></div>
+  <div class="calc">
+    <div class="in">
+      <div class="slider"><div class="t"><span>Monthly AI conversations on email verification</span><b id="vConv"></b></div><small>Estimate, not measured</small><input type="range" id="conv" min="10000" max="300000" step="5000" value="80000"></div>
+      <div class="slider"><div class="t"><span>Mention rate today</span><b id="vNow"></b></div><small>From the AI audit: x of 60 (slider is a placeholder)</small><input type="range" id="now" min="5" max="80" step="0.1" value="41.7"></div>
+      <div class="slider"><div class="t"><span>Target mention rate</span><b id="vTgt"></b></div><small>ZeroBounce: x%</small><input type="range" id="tgt" min="10" max="90" step="1" value="60"></div>
+      <div class="slider"><div class="t"><span>Visits per mention</span><b id="vCtr"></b></div><small>People who click through to the site</small><input type="range" id="ctr" min="0.5" max="10" step="0.5" value="2"></div>
+      <div class="slider"><div class="t"><span>Visit → paying customer</span><b id="vCvr"></b></div><small>Through free credits or a first list</small><input type="range" id="cvr" min="0.5" max="10" step="0.5" value="1.5"></div>
+      <div class="slider"><div class="t"><span>Revenue per customer per year</span><b id="vAcv"></b></div><small>Vendr median contract: $2,721</small><input type="range" id="acv" min="200" max="10000" step="1" value="2721"></div>
+    </div>
+    <div class="out">
+      <div class="lab">Extra yearly revenue if the target is reached</div>
+      <div class="gap" id="oGap"></div>
+      <div class="gap-s" id="oGapS"></div>
+      <div class="cmp2"><div><span>Today</span><b id="oNow"></b></div><div><span>At target</span><b id="oTgt"></b></div></div>
+      <div class="funnel" id="oFunnel"></div>
+      <div class="note">Formula: conversations × mention rate × visits per mention × conversion × revenue × 12. Every input is an assumption except the Vendr contract value.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8. ROADMAP ================= -->
+<section class="block" id="roadmap">
+  <div class="bh"><div><div class="num-label">08 · 90-DAY ROADMAP</div><h2>Five moves, in order of impact</h2>
+    <p>Each step has an owner, an effort and a metric we re-measure.</p></div></div>
+  <div class="card road">
+    <div class="step first"><div class="wk">Week 1–2</div><div class="dot"></div>
+      <div><h4>One “facts” page and a clean-up of old claims</h4><p>Publish pricing, credit expiry, accuracy and guarantee in plain text on one page. Remove the outdated “7,000+ G2 reviews” claim.</p>
+        <div class="meta"><span class="hi">impact high</span><span>effort 2 days</span><span>owner: marketing</span></div></div>
+      <div class="kpi-t"><span>Conflicting facts</span><b>6 → <em>1</em></b></div></div>
+    <div class="step"><div class="wk">Week 1–6</div><div class="dot"></div>
+      <div><h4>Merge duplicate listings, run a review campaign</h4><p>Ask G2 and Capterra to merge the duplicate pages, then invite active HubSpot and Salesforce users to review.</p>
+        <div class="meta"><span class="hi">impact high</span><span>effort 6 weeks</span><span>owner: customer success</span></div></div>
+      <div class="kpi-t"><span>G2 reviews · rating</span><b>145 · 4.1 → <em>400 · 4.5</em></b></div></div>
+    <div class="step"><div class="wk">Week 2–8</div><div class="dot"></div>
+      <div><h4>Pitch the shortlist authors</h4><p>Send G2 Learn, Clay (#9) and Snov.io (#8) the price-per-10K advantage and integration data, starting with G2, where NeverBounce is missing.</p>
+        <div class="meta"><span>impact medium</span><span>effort ongoing</span><span>owner: PR + BrandLens</span></div></div>
+      <div class="kpi-t"><span>Avg. shortlist rank</span><b>5.8 → <em>4.0</em></b></div></div>
+    <div class="step"><div class="wk">Week 3–10</div><div class="dot"></div>
+      <div><h4>Win the questions AI asks about accuracy</h4><p>Publish a catch-all handling guide and a bounce-rate benchmark, two topics where competitors have stronger content.</p>
+        <div class="meta"><span>impact medium</span><span>effort 3–4 articles</span><span>owner: content</span></div></div>
+      <div class="kpi-t"><span>Q6 + Q8 platforms</span><b>x/12 → <em>x/12</em></b></div></div>
+    <div class="step"><div class="wk">Week 1 &amp; 12</div><div class="dot"></div>
+      <div><h4>Baseline AI audit, then re-run</h4><p>Run the 15 prompts on 6 platforms now and again in week 12, with the same settings.</p>
+        <div class="meta"><span>effort included</span><span>owner: BrandLens</span></div></div>
+      <div class="kpi-t"><span>AI mention rate</span><b>x% → <em>x%</em></b></div></div>
+  </div>
+</section>
+
+<!-- ================= 9. METHOD ================= -->
+<section class="block" id="method">
+  <div class="bh"><div><div class="num-label">09 · METHODOLOGY &amp; SOURCES</div><h2>How we measured</h2></div></div>
+  <div class="meth" style="margin-bottom:16px">
+    <div class="card"><h4>AI answers</h4><p>15 buyer prompts on ChatGPT, Gemini, Perplexity, Copilot, Claude and Google AI Mode: 10 without a brand name, 5 naming NeverBounce. <b>AI figures show x until the audit is run.</b></p></div>
+    <div class="card"><h4>Shortlists</h4><p>9 independent “best email verification tools” articles, checked December 2026. Position = order in each list.</p></div>
+    <div class="card"><h4>Reviews, price, traffic</h4><p>G2 and HubSpot Marketplace ratings, public pricing pages and comparisons, Vendr contract data, and Semrush organic traffic.</p></div>
+    <div class="card"><h4>AI Visibility Score</h4><p>0–100, tracked over time.</p><div class="formula">50% mention rate<br>+ 30% share of voice vs leader<br>+ 20% position (1 ÷ avg. position)</div></div>
+  </div>
+  <div class="card">
+    <h4 style="margin:0 0 10px;font-size:13px">The 10 general prompts</h4>
+    <ol class="prompts-list" id="plist"></ol>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h4 style="margin:0 0 10px;font-size:13px">Sources</h4>
+    <div class="sources">
+      <a href="https://learn.g2.com/best-email-verification-software" target="_blank">G2 Learn: 10 Best Email Verification Software <span>· shortlist</span></a>
+      <a href="https://www.clay.com/guides/best/email-verification-tools" target="_blank">Clay: 10 Best Email Verification Tools <span>· shortlist, G2 ratings</span></a>
+      <a href="https://snov.io/blog/best-email-verification-services/" target="_blank">Snov.io: Best Email Verification Services <span>· shortlist</span></a>
+      <a href="https://bloggingwizard.com/email-verification-tools" target="_blank">Blogging Wizard: 8 Best Email Verification Tools <span>· shortlist</span></a>
+      <a href="https://www.guideflow.com/blog/best-email-verification-tools" target="_blank">Guideflow: 12 Best Email Verification Tools <span>· shortlist</span></a>
+      <a href="https://easydmarc.com/blog/7-best-email-verification-tools/" target="_blank">EasyDMARC: 8 Best Email Verification Tools <span>· shortlist</span></a>
+      <a href="https://moosend.com/blog/best-email-verification-tools/" target="_blank">Moosend: 12 Best Email Verification Tools <span>· shortlist</span></a>
+      <a href="https://clean.email/verifier/best-email-verification-services-and-tools" target="_blank">Clean.email: Top 22 Email Verification Tools <span>· shortlist</span></a>
+      <a href="https://www.indiehackers.com/post/best-email-verification-tools-2026-10-tools-compared-pricing-da16863557" target="_blank">Indie Hackers: 10 Tools Compared <span>· shortlist</span></a>
+      <a href="https://pipeline.zoominfo.com/operations/email-finder-verification-tools" target="_blank">ZoomInfo blog <span>· parent company, excluded</span></a>
+      <a href="https://www.g2.com/compare/neverbounce-2024-08-23-vs-zerobounce-vs-kickbox" target="_blank">G2: NeverBounce vs ZeroBounce vs Kickbox <span>· ratings</span></a>
+      <a href="https://www.g2.com/compare/kickbox-vs-neverbounce-powered-by-zoominfo" target="_blank">G2: Kickbox vs NeverBounce <span>· ratings, alternatives</span></a>
+      <a href="https://ecosystem.hubspot.com/marketplace/apps/neverbounce" target="_blank">HubSpot Marketplace: NeverBounce <span>· 86 reviews</span></a>
+      <a href="https://emelia.io/hub/neverbounce-preise" target="_blank">Emelia: NeverBounce pricing tiers <span>· $50 per 10,000</span></a>
+      <a href="https://tomba.io/blog/email-verification-api-pricing" target="_blank">Tomba: verification API pricing <span>· ZeroBounce, Bouncer, Emailable</span></a>
+      <a href="https://hackceleration.com/labs/alternatives/kickbox-alternatives" target="_blank">Hackceleration: Kickbox pricing <span>· $70 per 10,000</span></a>
+      <a href="https://www.vendr.com/marketplace/neverbounce" target="_blank">Vendr: NeverBounce <span>· median contract $2,721</span></a>
+      <a href="https://neverbounce.com/press/discoverorg-acquires-neverbounce" target="_blank">NeverBounce press: DiscoverOrg acquisition, 2019 <span>· company</span></a>
+      <a href="https://www.g2.com/products/neverbounce-2024-08-23" target="_blank">G2 review flagging the “7,000+ reviews” claim <span>· accuracy</span></a>
+      <a href="https://syncgtm.com/blog/neverbounce-review-2026" target="_blank">SyncGTM review <span>· “no-expiry credits”, 97–99%</span></a>
+      <a href="https://pipeline.zoominfo.com/sales/neverbounce-review" target="_blank">ZoomInfo: NeverBounce review <span>· 80+ integrations</span></a>
+      <a href="#" onclick="return false">Semrush, Nov 25 2026 <span>· organic traffic, from the BrandLens account</span></a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <span>BrandLens · AI Visibility Report · December 2026</span>
+  <span><span class="real">real</span> sourced · <span class="sample">sample</span> to be replaced by a live AI audit</span>
+</footer>
+
+<script>
+/* ===================== SAMPLE: AI answers (replace with your audit) ===================== */
+const PLAT=["ChatGPT","Copilot","Perplexity","Gemini","Claude","AI Mode"];
+const QS=["Best verifier for a cold-outreach team","Clean a list before a campaign","Real-time API for signup forms","Verify inside HubSpot or Salesforce","Cheapest bulk verifier for 100K emails","Most accurate on catch-all domains","Alternatives to ZeroBounce","Get bounce rate below 2%","Verifier with a bounce guarantee","Pay-as-you-go, no subscription"];
+const TOTAL_MENTIONS=228;
+
+/* ===================== REAL: reviews, price, traffic ===================== */
+const B={
+ NeverBounce:{you:true,color:"#e0a028",cat:"neverbounce.com · ZoomInfo company",
+   answers:25,pos:3.1,perq:[2,2,3,5,3,1,4,1,2,2],perp:[3,4,6,6,2,4],
+   g2:4.1,g2n:145,price:50,traffic:13.3,badge:["You","b-you"],sub:"8/9 shortlists, avg rank 5.8"},
+ ZeroBounce:{color:"#2b3a55",cat:"Email validation + deliverability suite",
+   answers:41,pos:1.6,perq:[6,5,4,5,3,5,0,5,4,4],perp:[8,6,7,7,6,7],
+   g2:4.7,g2n:1367,price:129,traffic:30.2,badge:["Shortlist leader","b-ai"],sub:"#1 in 3 shortlists, G2 4.7"},
+ Bouncer:{color:"#3f7f8c",cat:"Pay-as-you-go email verification",
+   answers:31,pos:2.6,perq:[3,3,2,1,5,3,4,2,3,5],perp:[5,4,7,6,4,5],
+   g2:4.8,g2n:335,price:60,traffic:null,badge:null,sub:"Top-3 in 5 shortlists, G2 4.8"},
+ Clearout:{color:"#d07a2c",cat:"Email verification + finder",
+   answers:24,pos:3.4,perq:[3,2,3,2,3,4,3,2,1,1],perp:[4,3,5,5,3,4],
+   g2:4.6,g2n:565,price:58,traffic:75.6,badge:null,sub:"75.6K organic visits"},
+ Emailable:{color:"#6a5acd",cat:"Email verification",
+   answers:21,pos:3.7,perq:[2,2,4,1,3,1,3,1,1,3],perp:[3,3,5,4,3,3],
+   g2:4.8,g2n:277,price:60,traffic:8.2,badge:null,sub:"G2 4.8, $60 per 10K"},
+ Kickbox:{color:"#2f6f9f",cat:"Email verification",
+   answers:19,pos:3.8,perq:[2,2,3,1,0,3,2,3,3,0],perp:[3,3,4,3,3,3],
+   g2:4.5,g2n:null,price:70,traffic:null,badge:null,sub:"5/9 shortlists, $70 per 10K"},
+ Hunter:{color:"#c25b7a",cat:"Email finder + verifier",
+   answers:17,pos:2.9,perq:[5,2,1,2,1,1,2,2,0,1],perp:[4,3,3,3,2,2],
+   g2:4.4,g2n:null,price:null,traffic:98.3,badge:["SEO leader","b-wide"],sub:"Most organic traffic: 98.3K"},
+};
+const STORY={
+ NeverBounce:["On almost every shortlist, mid-pack in rank","NeverBounce is recommended in x of 60 AI answers (rank x of 7). Its strongest and weakest buyer questions will come from the AI audit. On the web it is the cheapest major option at 10,000 checks, but its G2 score (4.1 from 145 reviews) is the lowest in the group."],
+ ZeroBounce:["The leader on shortlists and reviews","ZeroBounce is named in x of 60 AI answers. On the real shortlists it is listed in 8 of 9 articles and ranked #1 in 3 of them. It has 1,367 G2 reviews at 4.7, about 9 times NeverBounce's count. Its weak spot is price: $129 for 10,000 pay-as-you-go checks vs NeverBounce's $50. NeverBounce should make that gap impossible to miss."],
+ Bouncer:["Top-3 on most shortlists","Bouncer is named in x of 60 AI answers and is top-3 in 5 of 9 real shortlists. G2 rates it 4.8 from 335 reviews. It charges $60 for 10,000 checks, $10 more than NeverBounce. NeverBounce has the lower price and should own the budget story."],
+ Clearout:["Much more organic traffic","Clearout is named in x of 60 AI answers and draws 75.6K organic visits, 5.7 times NeverBounce. G2 4.6 from 565 reviews."],
+ Emailable:["Better reviews, similar price","Emailable is named in x of 60 AI answers. G2 rates it 4.8 from 277 reviews, and it costs $60 for 10,000 checks. Fewer visits than NeverBounce (8.2K), but better reviews."],
+ Kickbox:["Fewer shortlists than NeverBounce","Kickbox is named in x of 60 AI answers. It costs $70 for 10,000 checks with a G2 score of 4.5, and appears in only 5 of 9 real shortlists, fewer than NeverBounce."],
+ Hunter:["Wins on traffic, not on verification","Hunter has the most organic traffic in the category (98.3K, 7 times NeverBounce) thanks to email-finding content. It is named in x of 60 AI answers."],
+};
+const SHORT=[
+ {n:"G2 Learn",u:"https://learn.g2.com/best-email-verification-software",l:["ZoomInfo Sales","Apollo.io","ZeroBounce","Reoon","Wiza","Clearout","RocketReach","Kickbox","Snov.io","BounceBan"]},
+ {n:"Clay",u:"https://www.clay.com/guides/best/email-verification-tools",l:["Clay","ZeroBounce","Clearout","Kickbox","Bouncer","Hunter","Emailable","DeBounce","NeverBounce","MillionVerifier"]},
+ {n:"Snov.io",u:"https://snov.io/blog/best-email-verification-services/",l:["Snov.io","Bouncer","Hunter","MillionVerifier","Emailable","EmailListVerify","MailerCheck","NeverBounce","Kickbox"]},
+ {n:"Blogging Wizard",u:"https://bloggingwizard.com/email-verification-tools",l:["ZeroBounce","Mailfloss","Hunter","Clearout","EmailListVerify","Emailable","NeverBounce","MailerCheck"]},
+ {n:"Guideflow",u:"https://www.guideflow.com/blog/best-email-verification-tools",l:["ZeroBounce","Bouncer","NeverBounce","Clearout","Emailable","Hunter","Kickbox","Verifalia","EmailListVerify","Snov.io","DeBounce","MillionVerifier"]},
+ {n:"EasyDMARC",u:"https://easydmarc.com/blog/7-best-email-verification-tools/",l:["EasySender","NeverBounce","Snov.io","Emailable","ZeroBounce","Hunter","Clearout","Bouncer"]},
+ {n:"Moosend",u:"https://moosend.com/blog/best-email-verification-tools/",l:["Bouncer","ZeroBounce","EmailListVerify","NeverBounce","Clearout","VerifyBee","QuickEmailVerification","DeBounce","Mailfloss","Hunter","Skrapp","ExactVerify"]},
+ {n:"Clean.email",u:"https://clean.email/verifier/best-email-verification-services-and-tools",l:["ZeroBounce","Pabbly","Bouncer","GetEmail.io","DeBounce","MyEmailVerifier","NeverBounce","mailfloss","Saleshandy","Emailable","Xverify","Verifalia","MillionVerifier","QuickEmailVerification","CaptainVerify","MailboxValidator","EmailListVerify","Clearout","Email Checker","Hunter","VerifyBee"]},
+ {n:"Indie Hackers",u:"https://www.indiehackers.com/post/best-email-verification-tools-2026-10-tools-compared-pricing-da16863557",l:["Emailverifier.io","Bouncer","Emailable","ZeroBounce","Hunter","NeverBounce","MillionVerifier","Clearout","EmailListVerify","Kickbox"]},
+];
+const BR=["NeverBounce","ZeroBounce","Bouncer","Clearout","Emailable","Kickbox","Hunter"];
+
+/* ---- derived ---- */
+Object.entries(B).forEach(([n,b])=>{
+  const ranks=SHORT.map(s=>{const i=s.l.indexOf(n);return i<0?null:i+1;});
+  const got=ranks.filter(r=>r);
+  b.lists=got.length; b.avgRank=+(got.reduce((a,c)=>a+c,0)/got.length).toFixed(1); b.top3=got.filter(r=>r<=3).length; b.ranks=ranks;
+  b.score="x"; /* AI Visibility Score: fill in after the AI audit */
+});
+const X="x";
+/* until the AI audit is run, competitors are ordered by real shortlist rank */
+const order=Object.keys(B).sort((a,b)=>B[a].avgRank-B[b].avgRank);
+const you=B.NeverBounce;
+
+/* ---- site param (from the landing page) ---- */
+(function(){
+  const p=new URLSearchParams(location.search).get("site");
+  if(!p) return;
+  const d=p.replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/\/.*$/,"").toLowerCase();
+  if(d && d!=="neverbounce.com"){
+    const bar=document.getElementById("demoBar");
+    bar.style.display="block";
+    bar.innerHTML=`Your report for <b>${d.replace(/[<>&"]/g,"")}</b> is being prepared. Meanwhile, here is a sample report for neverbounce.com. <a href="index.html">Try another site</a>`;
+  }
+})();
+
+/* ---- ring ---- */
+(function(){
+  document.getElementById("ringNum").innerHTML="x<small>/100</small>";
+  document.getElementById("ringRank").textContent="x of "+order.length;
+  document.getElementById("ringLeader").textContent="x";
+})();
+
+/* ---- battlecard ---- */
+const ini=n=>n[0];
+function renderList(sel){
+  document.getElementById("blist").innerHTML=order.map(n=>{const b=B[n];
+    return `<button class="bi ${n===sel?"on":""} ${b.you?"you":""}" data-n="${n}">
+      <div class="r1"><span class="av" style="background:${b.color}">${ini(n)}</span><span class="nm">${n}</span>
+      ${b.badge?`<span class="badge ${b.badge[1]}">${b.badge[0]}</span>`:""}<span class="vv">${b.score}</span></div>
+      <div class="sub">${b.sub}</div></button>`;}).join("");
+  document.querySelectorAll(".bi").forEach(el=>el.onclick=()=>select(el.dataset.n));
+}
+function split(a,b,label,fa,fb,lower,tag){
+  if(a==null||b==null) return "";
+  const isX=(a==="x"||b==="x");
+  const ta=lower?1/a:a, tb=lower?1/b:b, pa=isX?50:ta/(ta+tb)*100;
+  if(isX){return `<div class="crow"><div class="t"><span>${label} <span class="sample" style="margin-left:6px">sample</span></span><span>x <em>vs</em> x</span></div>
+    <div class="split" style="opacity:.25"><div class="a" style="width:50%;background:var(--faint)"></div><div class="b" style="width:50%;background:var(--faint)"></div></div></div>`;}
+  return `<div class="crow"><div class="t"><span>${label} ${tag==="s"?'<span class="sample" style="margin-left:6px">sample</span>':'<span class="real" style="margin-left:6px">real</span>'}</span><span>${fa} <em>vs</em> ${fb}</span></div>
+    <div class="split"><div class="a" style="width:${pa}%"></div><div class="b" style="width:${100-pa}%"></div></div></div>`;
+}
+function select(n){
+  renderList(n);
+  const b=B[n],st=STORY[n],isYou=!!b.you;
+  let cmp="",gaps="";
+  if(!isYou){
+    cmp=`<div class="cmp-h"><h4>Comparison</h4><div class="leg"><span><i style="background:var(--gold)"></i>NeverBounce</span><span><i style="background:var(--navy)"></i>${n}</span></div></div>
+      ${split(you.score,b.score,"AI Visibility Score",you.score,b.score,false,"s")}
+      ${split("x","x","AI answers that recommend it","x/60","x/60",false,"s")}
+      ${split(you.lists,b.lists,"Buyer shortlists it appears in",you.lists+"/9",b.lists+"/9",false,"r")}
+      ${split(you.avgRank,b.avgRank,"Average shortlist rank (lower is better)",you.avgRank,b.avgRank,true,"r")}
+      ${split(you.g2,b.g2,"G2 rating",you.g2+(you.g2n?` (${you.g2n.toLocaleString("en-US")})`:""),b.g2+(b.g2n?` (${b.g2n.toLocaleString("en-US")})`:""),false,"r")}
+      ${split(you.price,b.price,"Price for 10,000 checks (lower is better)","$"+you.price,b.price?"$"+b.price:null,true,"r")}
+      ${split(you.traffic,b.traffic,"Organic traffic, Semrush",you.traffic+"K",b.traffic?b.traffic+"K":null,false,"r")}`;
+    const yr=you.ranks, br=b.ranks;
+    const lose=SHORT.map((s,i)=>br[i]&&(!yr[i]||br[i]<yr[i])?`<span class="chip lose">${s.n} · #${br[i]} vs ${yr[i]?"#"+yr[i]:"not listed"}</span>`:"").join("");
+    const win=SHORT.map((s,i)=>yr[i]&&(!br[i]||yr[i]<br[i])?`<span class="chip win">${s.n} · #${yr[i]} vs ${br[i]?"#"+br[i]:"not listed"}</span>`:"").join("");
+    gaps=`<div class="gaps">
+      <div class="gapbox"><h5>${n} ranks higher <span class="real" style="margin-left:4px">real</span></h5><div class="chips">${lose||'<span class="chip none">None</span>'}</div></div>
+      <div class="gapbox"><h5>NeverBounce ranks higher <span class="real" style="margin-left:4px">real</span></h5><div class="chips">${win||'<span class="chip none">None</span>'}</div></div></div>
+      <div class="gapbox" style="margin-top:16px"><h5>Questions where ${n} beats NeverBounce in AI answers <span class="sample" style="margin-left:4px">sample</span></h5><div class="chips"><span class="chip none">x · fill in after the AI audit</span></div></div>`;
+  } else {
+    cmp=`<div class="cmp-h"><h4>Where NeverBounce stands</h4></div>
+      <div class="gaps" style="margin-top:6px">
+        <div class="gapbox"><h5>Strongest AI questions <span class="sample" style="margin-left:4px">sample</span></h5><div class="chips"><span class="chip none">x · fill in after the AI audit</span></div></div>
+        <div class="gapbox"><h5>Weakest AI questions <span class="sample" style="margin-left:4px">sample</span></h5><div class="chips"><span class="chip none">x · fill in after the AI audit</span></div></div></div>`;
+  }
+
+  const pp=`<div class="cmp-h"><h4>AI answers per platform <span class="sample" style="margin-left:6px">sample</span></h4>${isYou?"":`<div class="leg"><span><i style="background:var(--gold)"></i>NeverBounce</span><span><i style="background:var(--navy)"></i>${n}</span></div>`}</div>
+    <div class="pp">${PLAT.map((p,i)=>`<div><div class="bars"><i style="height:40%;background:var(--rule)"></i>
+      ${isYou?"":`<i style="height:40%;background:var(--rule)"></i>`}</div>${p}<br>
+      <span class="mono" style="color:var(--ink)">x${isYou?"":" · x"}</span></div>`).join("")}</div>`;
+  document.getElementById("bdet").innerHTML=`<div class="top"><span class="av" style="background:${b.color}">${ini(n)}</span>
+      <div><h3>${n}</h3><div class="dom">${b.cat}</div></div><div class="vs">AI Visibility Score<b>${b.score}</b></div></div>
+    <div class="headline">${st[0]}</div><p class="story">${st[1]}</p>${cmp}${gaps}${pp}`;
+}
+select("ZeroBounce");
+
+/* ---- AI heatmap ---- */
+(function(){
+  const cols=["ZeroBounce","Bouncer","Clearout","Emailable","Kickbox","Hunter","NeverBounce"];
+  const cell=(v,g)=>`<td style="background:${g?"var(--gold-soft)":"#f3efe7"};color:${g?"#7a5208":"var(--faint)"}">x</td>`;
+  let h=`<tr><th>Buyer question</th>${cols.map(c=>`<th class="${c==="NeverBounce"?"you":""}">${c}</th>`).join("")}</tr>`;
+  QS.forEach((q,i)=>{h+=`<tr><td class="q"><span>Q${i+1}</span>${q}</td>${cols.map(c=>cell(B[c].perq[i],c==="NeverBounce")).join("")}</tr>`;});
+  document.getElementById("heat").innerHTML=h;
+  document.getElementById("scale").innerHTML=[0,1,2,3,4,5,6].map(v=>`<i style="background:${v?`rgba(22,34,54,${0.08+v/6*0.85})`:"#f3efe7"}"></i>`).join("");
+  document.getElementById("plist").innerHTML=QS.map(q=>`<li>${q}</li>`).join("");
+  // platforms
+  document.getElementById("plats").innerHTML=PLAT.map((p,i)=>
+    `<div class="plat"><div class="pn">${p}</div><div class="pr">x<small>/10</small></div>
+      <div class="pl">NeverBounce recommended</div><div class="mini"><i style="width:0"></i></div>
+      <div class="who">Top brand: <b>x</b> (x/10)</div></div>`).join("");
+})();
+
+/* ---- shortlist heatmap (real) ---- */
+(function(){
+  const cols=BR;
+  let h=`<tr><th>Article</th>${cols.map(c=>`<th class="${c==="NeverBounce"?"you":""}">${c}</th>`).join("")}</tr>`;
+  SHORT.forEach(s=>{
+    h+=`<tr><td class="q"><a href="${s.u}" target="_blank">${s.n}</a><small>${s.l.length} tools listed</small></td>${cols.map(c=>{
+      const i=s.l.indexOf(c); if(i<0) return `<td class="cellr" style="background:#f3efe7"></td>`;
+      const r=i+1, a=Math.max(0.15,1-(r-1)/10), g=c==="NeverBounce";
+      const bg=g?`rgba(224,160,40,${a})`:`rgba(22,34,54,${a*0.9})`, fg=a>0.45?"#fff":(g?"#7a5208":"#5b5e66");
+      return `<td class="cellr" style="background:${bg};color:${fg}">#${r}</td>`;}).join("")}</tr>`;
+  });
+  h+=`<tr><td class="q"><b>Listed in</b></td>${cols.map(c=>`<td class="cellr" style="font-weight:600;${c==="NeverBounce"?"color:var(--gold-ink)":""}">${B[c].lists}/9</td>`).join("")}</tr>`;
+  h+=`<tr><td class="q"><b>Average rank</b></td>${cols.map(c=>`<td class="cellr" style="font-weight:600;${c==="NeverBounce"?"color:var(--gold-ink)":""}">${B[c].avgRank}</td>`).join("")}</tr>`;
+  document.getElementById("sl").innerHTML=h;
+  const m=(k,lbl,fmt,lower)=>{const arr=BR.map(n=>[n,B[n][k]]).sort((a,b)=>lower?a[1]-b[1]:b[1]-a[1]).slice(0,4);
+    const mx=Math.max(...BR.map(n=>B[n][k]));
+    if(!arr.find(x=>x[0]==="NeverBounce")) arr[3]=["NeverBounce",B.NeverBounce[k]];
+    return `<div class="mstat"><div class="l">${lbl}</div>${arr.map(([n,v])=>`<div class="row ${n==="NeverBounce"?"you":""}"><span>${n}</span><i style="width:${(lower?(Math.min(...BR.map(x=>B[x][k]))/v):(v/mx))*100}%"></i><span>${fmt(v)}</span></div>`).join("")}</div>`;};
+  document.getElementById("slStats").innerHTML=m("lists","Shortlists it appears in",v=>v+"/9")+m("top3","Top-3 placements",v=>v)+m("avgRank","Average rank (lower is better)",v=>v,true);
+})();
+
+/* ---- reputation table (real) ---- */
+(function(){
+  const rows=["NeverBounce","ZeroBounce","Bouncer","Clearout","Emailable","Kickbox","Hunter"];
+  const fmtT=v=>v==null?'<span style="color:var(--faint)">n/a</span>':v+"K";
+  const prices=rows.map(r=>B[r].price).filter(x=>x), g2s=rows.map(r=>B[r].g2);
+  const minP=Math.min(...prices), maxP=Math.max(...prices), maxG=Math.max(...g2s), minG=Math.min(...g2s);
+  let h=`<tr><th>Brand</th><th>G2 rating</th><th>G2 reviews</th><th>Price · 10K checks</th><th>Organic traffic</th><th>Shortlists</th><th>Avg. rank</th></tr>`;
+  rows.forEach(r=>{const b=B[r];
+    h+=`<tr class="${b.you?"you":""}"><td>${r}</td>
+      <td class="${b.g2===maxG?"best":b.g2===minG?"worst":""}">${b.g2.toFixed(1)}</td>
+      <td>${b.g2n?b.g2n.toLocaleString("en-US"):'<span style="color:var(--faint)">n/a</span>'}</td>
+      <td class="${b.price===minP?"best":b.price===maxP?"worst":""}">${b.price?"$"+b.price:'<span style="color:var(--faint)">subscription</span>'}</td>
+      <td>${fmtT(b.traffic)}</td><td>${b.lists}/9</td><td>${b.avgRank}</td></tr>`;});
+  document.getElementById("rep").innerHTML=h;
+})();
+
+/* ---- value calculator ---- */
+(function(){
+  const $=id=>document.getElementById(id);
+  let nowSet=false;
+  const money=v=>"$"+(v>=1e6?(v/1e6).toFixed(1)+"M":v>=1e3?Math.round(v/1e3)+"K":Math.round(v));
+  function calc(){
+    document.querySelectorAll('input[type=range]').forEach(r=>r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%'));
+    const conv=+$("conv").value,now=+$("now").value/100,tgt=+$("tgt").value/100,ctr=+$("ctr").value/100,cvr=+$("cvr").value/100,acv=+$("acv").value;
+    $("vConv").textContent=conv.toLocaleString("en-US");$("vNow").textContent=(now*100).toFixed(1)+"%";$("vTgt").textContent=Math.round(tgt*100)+"%";
+    $("vCtr").textContent=(ctr*100).toFixed(1)+"%";$("vCvr").textContent=(cvr*100).toFixed(1)+"%";$("vAcv").textContent="$"+acv.toLocaleString("en-US");
+    const yr=r=>conv*r*ctr*cvr*acv*12,a=yr(now),b=yr(tgt);
+    $("oTgt").textContent=money(b);
+    if(!nowSet){ $("vNow").textContent="x%"; $("oNow").textContent="$x"; $("oGap").textContent="+$x"; $("oGapS").textContent="per year · move the “today” slider to your audit result"; }
+    else { $("oNow").textContent=money(a); $("oGap").textContent="+"+money(Math.max(b-a,0));
+      $("oGapS").textContent=`per year, about ${Math.round(conv*(tgt-now)*ctr*cvr*12)} new customers`; }
+    const m=conv*tgt,v=m*ctr,c=v*cvr;
+    $("oFunnel").innerHTML=`At target, per month:<br>${Math.round(m).toLocaleString("en-US")} mentions → ${Math.round(v).toLocaleString("en-US")} visits → ${c.toFixed(0)} customers`;
+  }
+  $("now").addEventListener("input",()=>{nowSet=true;});
+  ["conv","now","tgt","ctr","cvr","acv"].forEach(id=>$(id).addEventListener("input",calc));calc();
+})();
+</script>
+</body>
+</html>
